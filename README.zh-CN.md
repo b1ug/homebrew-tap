@@ -69,6 +69,16 @@ python3 scripts/prepare_formula.py \
 
 仅发布准备需要 Python 3.11+ 和 Ruby，输出必须是新的本地目录。工具不会安装、发布或启动服务。
 
+## 后续版本的更新提议
+
+[Propose a stable nb1 update](.github/workflows/propose.yml) 每天 05:23 UTC 检查最新公开正式版，也可在 `main` 手动运行。要求注释标签指向 Release 明确指定的提交。默认只在发现新版时生成保留 14 天的审阅包，内含 Formula、发布输入和来源记录。版本相同或更早时不更新。只读作业将源码归档与标签对应的 Git 树逐项核对，并要求生成器摘要与当前 Tap 记录一致。生成器变化时需要人工审阅和准备。
+
+只有 Ruby 模板变化时，仍会生成审阅包，定时任务暂停创建 PR。请审阅来源记录中指定提交的 `packaging/homebrew/nb1.rb.in`，核对其 SHA-256 与工作流提示和来源记录一致。通过审阅后，手动运行时在 `reviewed_template_sha256` 输入准确摘要。
+
+自动开 PR 需要另行启用。取得授权后，在仓库设置中勾选 **Allow GitHub Actions to create and approve pull requests**，并把仓库变量 `NB1_PROPOSE_UPDATES` 设为 `true`。定时任务即可提议更新，手动运行还需勾选 **Open a pull request**。独立作业验证审阅包后，只在新分支 `automation/nb1-vX.Y.Z` 提交上述三个文件。若有更新 PR 在审或该分支已有已关闭的 PR，则跳过。若分支创建成功但未能开 PR，请先核对分支状态。工作流不会覆盖已有分支。
+
+若 GitHub 对[工作流创建的 PR](https://docs.github.com/en/actions/concepts/security/github_token) 提示 **Approve workflows to run**，请按提示批准 CI 运行。合并前再核对校验和、CI 结果及涉及版本的文档。工作流不会批准或合并 PR、发布版本或重启服务。
+
 ## 验证
 
 ```sh

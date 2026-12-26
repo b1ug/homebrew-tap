@@ -1,0 +1,99 @@
+{
+  "archive": {
+    "bytes": 3599416,
+    "files": 731,
+    "sha256": "8759028a8e677881d2a20783a3ce453858027ae113a0eae6d5010872e0cbef6d",
+    "tar_bytes": 8990720,
+    "url": "https://github.com/b1ug/nb1/archive/refs/tags/v0.1.5.tar.gz"
+  },
+  "formula_adaptations": [],
+  "formula_sha256": "86c22efa037ab400f38384632745a96b889821d5b29717fac19c45cbf0f81686",
+  "generator_sha256": "c3a9941d4ad70228fae269a3f49e284b8b2eb40cdb0e2e339035d120ab537550",
+  "homebrew_installed": false,
+  "metadata_evidence": [
+    {
+      "sha256": "6e45b73e870343a142460c7b1b6bb9ef2d3fef6d911af01842b2aaedfad8f1b9",
+      "url": "https://api.github.com/repos/b1ug/nb1"
+    },
+    {
+      "sha256": "82991fd5d436670486e96943cfa0e2d8a593592032a511512a34e11993979320",
+      "url": "https://api.github.com/repos/b1ug/nb1/releases/tags/v0.1.5"
+    },
+    {
+      "sha256": "767418dd7866b48079620f27be9f779007a2544083a2a123910b96b19f1f03fe",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/ref/tags/v0.1.5"
+    },
+    {
+      "sha256": "1ed0d842ca2e8e8002dc02262f23c0e8a3bd5d51091389f7ee00249d66f1c7db",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/tags/c1cc4776636c58844d2a446dabdbf2feee8eabca"
+    },
+    {
+      "sha256": "871bcd534d9cb99a13e30ba34be7f8c49e1ee6f91a73161d8fa6cdffcf36567e",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/commits/0ef505d63f43fe564a0011c7e4d1c81d84056d2d"
+    },
+    {
+      "sha256": "2e4da766a5a5bc791b43e82cb0a4fd3beda84ac14814adaece1d05a23db06112",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/trees/b5150abf99e9c2283fbaa5ca62515910718d7e62?recursive=1"
+    },
+    {
+      "sha256": "767418dd7866b48079620f27be9f779007a2544083a2a123910b96b19f1f03fe",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/ref/tags/v0.1.5"
+    },
+    {
+      "sha256": "1ed0d842ca2e8e8002dc02262f23c0e8a3bd5d51091389f7ee00249d66f1c7db",
+      "url": "https://api.github.com/repos/b1ug/nb1/git/tags/c1cc4776636c58844d2a446dabdbf2feee8eabca"
+    },
+    {
+      "sha256": "82991fd5d436670486e96943cfa0e2d8a593592032a511512a34e11993979320",
+      "url": "https://api.github.com/repos/b1ug/nb1/releases/tags/v0.1.5"
+    }
+  ],
+  "prepared_at": "2026-12-26T12:18:33.573306+00:00",
+  "published": false,
+  "python": "3.15.1",
+  "release": {
+    "id": 496290463,
+    "immutable": false,
+    "prerelease": false,
+    "published_at": "2026-12-24T15:31:35Z",
+    "tag_name": "v0.1.5"
+  },
+  "release_input": {
+    "components": "nb1-only",
+    "fixture_only": false,
+    "min_macos": "sequoia",
+    "schema_version": 1,
+    "source_commit": "0ef505d63f43fe564a0011c7e4d1c81d84056d2d",
+    "source_sha256": "8759028a8e677881d2a20783a3ce453858027ae113a0eae6d5010872e0cbef6d",
+    "source_url": "https://github.com/b1ug/nb1/archive/refs/tags/v0.1.5.tar.gz",
+    "version": "0.1.5"
+  },
+  "repository": "b1ug/nb1",
+  "ruby_syntax_checked": true,
+  "schema_version": 1,
+  "service_installed": false,
+  "source_commit": "0ef505d63f43fe564a0011c7e4d1c81d84056d2d",
+  "source_tree": "b5150abf99e9c2283fbaa5ca62515910718d7e62",
+  "tag": "v0.1.5",
+  "tag_objects": [
+    {
+      "sha": "c1cc4776636c58844d2a446dabdbf2feee8eabca",
+      "type": "tag"
+    },
+    {
+      "sha": "0ef505d63f43fe564a0011c7e4d1c81d84056d2d",
+      "type": "commit"
+    }
+  ],
+  "upstream_files": {
+    "packaging/homebrew/nb1.rb.in": {
+      "git_blob": "a10a6628c22a9274857caf0690c0a6b4886da303",
+      "sha256": "d97693b7f57ca9776a91e742edda8a827bdce8606dce67de6c94b580c6dc9314"
+    },
+    "packaging/homebrew/render_formula.py": {
+      "git_blob": "102a2c8afb30e24ec61dc254eef3cda60bd6d560",
+      "sha256": "e31dd7fa93dde15556ca22f314ed70d7b1c5592ab43c51b5e57854aee8e0e078"
+    }
+  },
+  "upstream_formula_sha256": "86c22efa037ab400f38384632745a96b889821d5b29717fac19c45cbf0f81686"
+}

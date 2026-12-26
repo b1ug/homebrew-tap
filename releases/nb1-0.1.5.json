@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "fixture_only": false,
+  "version": "0.1.5",
+  "source_url": "https://github.com/b1ug/nb1/archive/refs/tags/v0.1.5.tar.gz",
+  "source_sha256": "8759028a8e677881d2a20783a3ce453858027ae113a0eae6d5010872e0cbef6d",
+  "source_commit": "0ef505d63f43fe564a0011c7e4d1c81d84056d2d",
+  "min_macos": "sequoia",
+  "components": "nb1-only"
+}

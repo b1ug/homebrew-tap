@@ -89,7 +89,11 @@ jobs:
           assert version["version"] == "v" + release["version"]
           assert release["source_commit"] in human
           assert version["build"]["cgo_enabled"] is True
-          assert version["build"]["revision"] == "" and version["build"]["modified"] == "unknown"
+          # Source archives use -buildvcs=false. nb1 embeds its own release identity.
+          assert version["build"]["revision"] == release["source_commit"]
+          assert version["build"]["modified"] == "unknown"
+          assert version["build"]["main"]["version"] == version["version"]
+          assert version["build"]["main"]["source"] == "linker"
           dependencies = {v["path"]: v["version"] for v in version["build"]["dependencies"]}
           assert dependencies["github.com/b1ug/blink1-go"] == "v0.0.3"
           assert dependencies["github.com/b1ug/gid"] == "v0.0.3"
@@ -118,6 +122,8 @@ jobs:
           report = {}
           adapter.smoke(binary, report, time.monotonic(), subcommand=("mcp",))
           assert report["initialize"]["server_info"]["version"] == version["version"]
+          assert {"get_playback_status", "list_playback_requests", "set_playback_override",
+                  "clear_playback_override"} <= {tool["name"] for tool in report["tools"]}
           (output / "mcp.json").write_text(json.dumps(report, indent=2) + "\n")
           PYCODE
       - name: Preserve native installation evidence

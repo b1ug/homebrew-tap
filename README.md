@@ -18,7 +18,7 @@ or browser USB permission is required. Preview is optional; Play controls the li
 
 ## Supported installation
 
-The Formula builds the published [nb1 v0.1.4 source](https://github.com/b1ug/nb1/releases/tag/v0.1.4)
+The [Formula](Formula/nb1.rb) builds the tagged nb1 source it specifies
 with Homebrew's Go dependency (Go 1.27.4 or newer) and a native C compiler.
 It requires macOS 15 or newer on Mac; Linux follows Homebrew's supported Linux
 build environment. It is a source installation, not a prebuilt bottle. The
@@ -30,7 +30,9 @@ settings; the embedded workbench has its own English/Chinese switch. `NO_COLOR=1
 disables terminal styling. The application source minimum is Go 1.25.8; the
 Formula deliberately uses the newer build toolchain stated above.
 
-Launch MCP over stdio with `nb1 mcp`. When upgrading an existing agent, change the executable from `nb1-mcp` to `nb1` and add `mcp` before its existing arguments. v0.1.4 adds per-device `reject`, `queue` and `preempt` policies plus guarded MK2 Flash startup-preset reset (`nb1 device reset SERIAL [off|rainbow|starlight|fireflies]`). The [Agent Skill](https://github.com/b1ug/nb1/releases/tag/v0.1.4) is a separate download.
+Launch MCP over stdio with `nb1 mcp`. When upgrading an existing agent, change the executable from `nb1-mcp` to `nb1` and add `mcp` before its existing arguments. Since v0.1.4, nb1 supports per-device `reject`, `queue` and `preempt` policies plus guarded MK2 Flash startup-preset reset (`nb1 device reset SERIAL [off|rainbow|starlight|fireflies]`). Download the optional Agent Skill from the [release](https://github.com/b1ug/nb1/releases) matching your installed version.
+
+Starting with v0.1.5, `nb1 playback status` shows the running daemon’s [playback policy](https://github.com/b1ug/nb1/blob/v0.1.5/docs/playback-policy.md). Existing profiles allow new requests all day. Back up the executable, profile and library before upgrading. Restore the previous profile before rolling back to v0.1.4, which rejects the `playback` section.
 
 The default port moved from 8931 to 5885. Existing explicit listeners and client endpoints take precedence. Keep them together when migrating a service.
 
@@ -78,24 +80,16 @@ run `nb1 service uninstall --stop`, then `brew uninstall nb1`.
 
 ## Release provenance
 
-`Formula/nb1.rb` is the unchanged output of the renderer/template in the
-verified published v0.1.4 source. Its source-archive build disables unrelated
-parent-repository VCS stamping. Human `nb1 version` output still includes the
-explicit nb1 source commit; the JSON VCS revision remains unknown for this build.
+The [Formula](Formula/nb1.rb) specifies the version, source checksum and commit.
+For each version the [release records](releases/) include the exact input and
+the verified Release, tag, tree, archive, renderer, template and Formula hashes.
+Only the first release, v0.1.0, used four documented, hash-bound adjustments.
+All subsequent formulas use the unmodified output of the released renderer.
 
-[`releases/nb1-0.1.4.json`](releases/nb1-0.1.4.json) contains the explicit input.
-The adjacent provenance binds the public Release, tag object, exact source
-commit/tree, source archive and renderer/template hashes to the Formula. The raw
-renderer output and committed Formula have identical hashes and no adaptations.
-No branch, Actions artifact or synthetic fixture is an installation source.
-
-The original [v0.1.0 input](releases/nb1-0.1.0.json) and its provenance retain
-the four exact-hash-bound packaging corrections required by that initial
-release. Those historical records and the narrowly scoped adapter are preserved;
-the corrections do not apply to later releases. The verified
-[v0.1.1](releases/nb1-0.1.1.json) and
-[v0.1.2](releases/nb1-0.1.2.json) and [v0.1.3](releases/nb1-0.1.3.json)
-inputs and provenance are also preserved.
+To avoid picking up a parent repository, source builds disable Go's automatic
+VCS stamping. From v0.1.5, `nb1 version --json` reports the linked source commit
+in `build.revision` and leaves `build.modified` at `unknown`. Compare the revision
+with the commit recorded for the installed version.
 
 The preparation tool checks the public Release, tag, source archive and every
 archived Git blob before calling that release's renderer:
@@ -149,5 +143,5 @@ Native macOS/Linux CI builds the real released source, runs the Formula's
 USB-free tests, verifies installed version/source and exercises an offline daemon.
 A successful software check is not physical USB, MK3, login or reboot acceptance.
 
-[Installation guide](https://github.com/b1ug/nb1/blob/v0.1.4/docs/install.md)
+[nb1 v0.1.5 release notes](https://github.com/b1ug/nb1/releases/tag/v0.1.5)
 · [Homebrew support requirements](https://docs.brew.sh/Installation)

@@ -6,6 +6,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import socket
@@ -40,6 +41,19 @@ template = pathlib.Path(__file__).with_name("nb1.rb.in").read_text()
 pathlib.Path(a.out).write_text(template.replace("@VERSION@", v["version"]))
 '''
 TEMPLATE = b'# SYNTHETIC TEST ONLY, NOT A RELEASE\nclass Nb1 < Formula\n  version "@VERSION@"\nend\n'
+
+
+def latest_release_input(directory=ROOT / "releases"):
+    """Keep the installed Formula bound to the newest recorded stable input."""
+    versions = {}
+    for path in directory.glob("nb1-*.json"):
+        if path.name.endswith(".provenance.json"):
+            continue
+        match = re.fullmatch(r"nb1-((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\.json", path.name)
+        if not match:
+            raise ValueError(f"unexpected release input: {path.name}")
+        versions[tuple(map(int, match[1].split(".")))] = path
+    return versions[max(versions)]
 
 
 def archive(files, extra=None):
@@ -227,9 +241,20 @@ class PreparationTests(unittest.TestCase):
                 self.assertEqual(producer.adapt_formula(b"future renderer output", value),
                                  (b"future renderer output", []))
 
+    def test_latest_release_input_compares_versions_numerically_and_skips_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            for name in ("nb1-0.1.9.json", "nb1-0.1.10.json", "nb1-0.2.0.provenance.json"):
+                (folder / name).touch()
+            self.assertEqual(latest_release_input(folder).name, "nb1-0.1.10.json")
+            (folder / "nb1-0.2.0-rc.1.json").touch()
+            with self.assertRaisesRegex(ValueError, "unexpected release input"):
+                latest_release_input(folder)
+
     def test_committed_production_formula_has_matching_verified_release_record(self):
-        value = json.loads((ROOT / "releases/nb1-0.1.4.json").read_text())
-        provenance = json.loads((ROOT / "releases/nb1-0.1.4.provenance.json").read_text())
+        latest = latest_release_input()
+        value = json.loads(latest.read_text())
+        provenance = json.loads(latest.with_suffix(".provenance.json").read_text())
         formula = (ROOT / "Formula/nb1.rb").read_bytes()
         self.assertIs(value["fixture_only"], False)
         self.assertEqual(provenance["release_input"], value)
@@ -240,7 +265,13 @@ class PreparationTests(unittest.TestCase):
         self.assertIn(value["source_sha256"].encode(), formula)
         self.assertIn(value["source_url"].encode(), formula)
         self.assertIn(value["source_commit"].encode(), formula)
-        self.assertEqual(value["version"], "0.1.4")
+        self.assertGreaterEqual(tuple(map(int, value["version"].split("."))), (0, 1, 5))
+        self.assertEqual(latest.name, f"nb1-{value['version']}.json")
+        self.assertEqual(provenance["release"]["tag_name"], provenance["tag"])
+        self.assertEqual(provenance["archive"]["sha256"], value["source_sha256"])
+        self.assertEqual(provenance["archive"]["url"], value["source_url"])
+        self.assertEqual(provenance["tag_objects"][0]["type"], "tag")
+        self.assertEqual(provenance["tag_objects"][-1], {"type": "commit", "sha": value["source_commit"]})
         self.assertEqual(provenance["upstream_formula_sha256"], provenance["formula_sha256"])
         self.assertEqual(provenance["formula_adaptations"], [])
         self.assertIn(b'"-buildvcs=false"', formula)
@@ -259,7 +290,7 @@ class PreparationTests(unittest.TestCase):
         # The reviewed current release must still originate in its real renderer.
         spec = importlib.util.spec_from_file_location("upstream_renderer", source / producer.RENDERER)
         renderer = importlib.util.module_from_spec(spec); spec.loader.exec_module(renderer)
-        current = json.loads((ROOT / "releases/nb1-0.1.4.json").read_text())
+        current = json.loads(latest_release_input().read_text())
         raw = renderer.render(current).encode()
         adapted, changes = producer.adapt_formula(raw, current)
         self.assertEqual(adapted, (ROOT / "Formula/nb1.rb").read_bytes())

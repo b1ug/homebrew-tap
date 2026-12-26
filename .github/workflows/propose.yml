@@ -1,0 +1,81 @@
+name: Propose a stable nb1 update
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      open_pr:
+        description: Open a pull request if the repository has opted in
+        type: boolean
+        default: false
+      reviewed_template_sha256:
+        description: For a changed template only, enter its SHA-256 after review
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nb1-tap-proposal
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'b1ug/homebrew-tap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.review.outputs.digest }}
+      changed_template: ${{ steps.review.outputs.changed_template }}
+      archive: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the latest public release and prepare review files
+        id: review
+        run: python3 -B scripts/propose_formula.py prepare "$RUNNER_TEMP/nb1-proposal"
+      - name: Preserve the review bundle
+        if: steps.review.outputs.digest != ''
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nb1-proposal-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nb1-proposal
+          if-no-files-found: error
+          retention-days: 14
+
+  propose:
+    needs: prepare
+    if: >-
+      github.repository == 'b1ug/homebrew-tap' && github.ref == 'refs/heads/main' &&
+      vars.NB1_PROPOSE_UPDATES == 'true' && needs.prepare.outputs.digest != '' &&
+      needs.prepare.outputs.archive != '' &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.open_pr)) &&
+      (needs.prepare.outputs.changed_template == '' ||
+       (github.event_name == 'workflow_dispatch' &&
+        inputs.reviewed_template_sha256 == needs.prepare.outputs.changed_template))
+    permissions:
+      contents: write
+      pull-requests: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.archive }}
+          path: ${{ runner.temp }}/nb1-review
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify the three files and open one pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_DIGEST: ${{ needs.prepare.outputs.digest }}
+          REVIEWED_TEMPLATE: ${{ inputs.reviewed_template_sha256 }}
+        run: python3 -B scripts/propose_formula.py propose "$RUNNER_TEMP/nb1-review"

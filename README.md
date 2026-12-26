@@ -103,6 +103,35 @@ python3 scripts/prepare_formula.py \
 Python 3.11+ and Ruby are required for preparation only. Output must be a new
 local directory. The tool does not install, publish or start anything.
 
+## Proposing future releases
+
+[Propose a stable nb1 update](.github/workflows/propose.yml) checks the latest
+public stable release daily at 05:23 UTC and on manual dispatch from `main`.
+It requires an annotated tag resolving to the release's explicit commit.
+By default a newer release produces a 14-day review artifact with the Formula,
+release input and provenance. An unchanged or older version produces no update.
+The read-only job checks the archive against the tagged Git tree and requires
+the same renderer hash as the current tap record. A changed renderer needs
+manual review and preparation. If only the Ruby template changes, the
+review bundle is still produced, but scheduled PR creation pauses. Review
+`packaging/homebrew/nb1.rb.in` at the recorded source commit and compare its
+SHA-256 to the workflow warning and provenance. Supply that exact digest in
+`reviewed_template_sha256` on a manual run after review.
+
+Opening PRs is opt-in. After authorization, enable **Allow GitHub Actions to
+create and approve pull requests** in this repository and set the variable
+`NB1_PROPOSE_UPDATES` to `true`. Scheduled runs can then propose a PR. For a
+manual run, also select **Open a pull request**. A separate job validates the
+artifact and submits exactly three files on a new `automation/nb1-vX.Y.Z`
+branch. It skips an existing update PR, including a closed PR for that branch.
+If branch creation succeeded but opening the PR failed, inspect the branch
+before continuing. The workflow never overwrites a branch.
+
+Select **Approve workflows to run** if GitHub requests it for the
+[workflow-created PR](https://docs.github.com/en/actions/concepts/security/github_token).
+Review the checksum, CI results and any version-specific documentation. The
+workflow does not approve or merge PRs, publish releases, or restart services.
+
 ## Checks
 
 ```sh
